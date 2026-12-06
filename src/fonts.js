@@ -3,7 +3,20 @@ import playfair from '@fontsource/playfair-display/files/playfair-display-latin-
 import cormorant from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-italic.woff?url';
 import sans from '@fontsource/dm-sans/files/dm-sans-latin-600-normal.woff?url';
 import mono from '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff?url';
-export const faces={playfair:{name:'Playfair Display',url:playfair},cormorant:{name:'Cormorant Italic',url:cormorant},sans:{name:'DM Sans',url:sans},mono:{name:'DM Mono',url:mono}};
+import bodoni from '@fontsource/bodoni-moda/files/bodoni-moda-latin-600-normal.woff?url';
+import fraunces from '@fontsource/fraunces/files/fraunces-latin-600-normal.woff?url';
+import italiana from '@fontsource/italiana/files/italiana-latin-400-normal.woff?url';
+import garamond from '@fontsource/eb-garamond/files/eb-garamond-latin-600-normal.woff?url';
+export const faces={
+ playfair:{name:'Playfair Display',url:playfair,family:'Playfair Display'},
+ cormorant:{name:'Cormorant Italic',url:cormorant,family:'Cormorant Garamond'},
+ sans:{name:'DM Sans',url:sans,family:'DM Sans'},
+ mono:{name:'DM Mono',url:mono,family:'DM Mono'},
+ bodoni:{name:'Bodoni Moda',url:bodoni,family:'Bodoni Moda'},
+ fraunces:{name:'Fraunces',url:fraunces,family:'Fraunces'},
+ italiana:{name:'Italiana',url:italiana,family:'Italiana'},
+ garamond:{name:'EB Garamond',url:garamond,family:'EB Garamond'},
+};
 export async function loadFonts(){
  await Promise.all(Object.values(faces).map(async f=>{
   try {const response=await fetch(f.url);f.font=opentype.parse(await response.arrayBuffer());}catch(error){console.warn('Font unavailable:',f.name,error);}

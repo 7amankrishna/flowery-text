@@ -1,16 +1,28 @@
 import {clamp,ease,hash,rng,TAU} from './config.js';
 import {blend,painter} from './draw.js';
 import {glyph} from './fonts.js';
-import {butterfly,flower,leaf} from './botany.js';
+export {loadFonts, clearGlyphCache} from './fonts.js';
+import {flower,leaf} from './botany.js';
+import {butterfly,butterflyList} from './butterflies.js';
+
+const rgba = (hex, a) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${Math.max(0, Math.min(1, a))})`;
+};
 
 function linesFor(items,s,limit){
  const lines=[[]];let width=0, word=[];
+ const cap=limit/s*1.004;
  const flush=()=>{
   const sum=word.reduce((a,g)=>a+g.advance,0);
-  if(width>0&&width+sum>limit/s){lines.push([]);width=0;}
-  for(const g of word){
-   if(width>0&&width+g.advance>limit/s){lines.push([]);width=0;}
-   lines.at(-1).push(g);width+=g.advance;
+  if(width>0&&width+sum>cap){lines.push([]);width=0;}
+  if(sum>cap){
+   for(const g of word){
+    if(width>0&&width+g.advance>cap){lines.push([]);width=0;}
+    lines.at(-1).push(g);width+=g.advance;
+   }
+  }else{
+   for(const g of word){lines.at(-1).push(g);width+=g.advance;}
   }
   word=[];
  };
@@ -24,15 +36,31 @@ function linesFor(items,s,limit){
 export function layout(items,w,h,s,isPoster=false,isSample=false){
  const small=w<580, limit=w*(isSample?.77:small?.82:.77), short=Math.min(w,h);
  let size=short*(isPoster?.235:small?.205:.252)*s.size;
- const data=items.map(g=>{const shape=glyph(s.font,g.ch);return {...g,shape,advance:g.ch==='\n'?0:Math.max(.065,shape.advance+s.tracking+(g.ch===' '?.025:0))};});
- const longest=data.reduce((a,g)=>g.ch==='\n'?[a[0],Math.max(a[1],a[0])].map((v,i)=>i?v:0):[a[0]+g.advance,a[1]],[0,0]);
- const desired=limit/Math.max(longest[0],longest[1],.01);
- size=Math.min(size,Math.max(desired,size*.64));
+ let prevChar=' ';
+ const data=items.map(g=>{
+  let ch=g.ch;
+  if(ch!=='\n'){
+   if(s.textCase==='upper')ch=ch.toUpperCase();
+   else if(s.textCase==='lower')ch=ch.toLowerCase();
+   else if(s.textCase==='title')ch=/^\s$/u.test(prevChar)?ch.toUpperCase():ch.toLowerCase();
+  }
+  prevChar=g.ch;
+  const shape=glyph(s.font,ch);
+  const space=/^\s$/u.test(ch);
+  return {...g,ch,shape,advance:ch==='\n'?0:Math.max(.065,shape.advance+s.tracking+(space?(s.wordSpacing??.02):0))};
+ });
+ let run=0,longestWord=0;
+ for(const g of data){
+  if(g.ch==='\n'||/^\s$/u.test(g.ch))run=0;
+  else {run+=g.advance;if(run>longestWord)longestWord=run;}
+ }
+ const desired=limit/Math.max(longestWord,.01);
+ size=Math.min(size,Math.max(desired*.985,size*.55));
  let lines=linesFor(data,size,limit);
  for(let i=0;i<12&&((lines.length-1)*s.lineHeight+1.05)*size>h*.6;i++){
   size*=.85;lines=linesFor(data,size,limit);
  }
- const centerY=h*(isPoster?.49:isSample?.508:.50);
+ const centerY=h*(isPoster?.49:isSample?.508:.50)+h*.26*(s.lift||0);
  const lastIndex=new Map(items.slice(0,-1).map((g,i)=>[g.id,items[i+1]]));
  const result=[];
  lines.forEach((line,i)=>{
@@ -49,38 +77,48 @@ function samplePlant(x,y,dx,dy,kind,r,phase,front=false,curve=.55){
  return {x,y,dx,dy,side:Math.sign(dx||1),curve,kind,r,m:phase,front,leafs:4,delay:phase*.16,rot:(phase-.5)*.65};
 }
 const specimenPlants=[
- samplePlant(-1.19,-.32,-.73,-.76,'poppy',.24,.58),samplePlant(-1.09,-.2,-.8,-.32,'cherry',.13,.63),
- samplePlant(-1.21,-.23,-.38,-1.03,'dahlia',.19,.49),samplePlant(-.97,-.24,-.19,-.88,'peony',.27,.41),
- samplePlant(-.58,-.22,.14,-.67,'cherry',.105,.22),samplePlant(-.32,-.43,.14,-.71,'poppy',.31,.61),
- samplePlant(.07,-.38,.35,-.86,'dahlia',.18,.2),samplePlant(.62,-.32,.31,-.67,'cherry',.135,.36),
- samplePlant(1.18,-.21,.32,-.76,'foxglove',.16,.58),samplePlant(1.43,-.31,.61,-.74,'poppy',.22,.31),
- samplePlant(1.53,-.2,.76,-.33,'passion',.15,.64),
- samplePlant(-1.43,.03,-.8,.39,'cherry',.118,.62,true),samplePlant(-1.12,-.1,-.55,.53,'orchid',.175,.49,true),
- samplePlant(-.69,.02,-.22,.82,'poppy',.25,.34,true),samplePlant(-.28,-.04,-.27,.53,'dahlia',.14,.11,true),
- samplePlant(.24,-.01,.17,.49,'cherry',.11,.52,true),samplePlant(.62,-.02,.23,.67,'peony',.26,.83,true),
- samplePlant(1.22,-.04,.35,.47,'passion',.17,.72,true),samplePlant(1.45,-.02,.76,.62,'cherry',.13,.43,true),
- samplePlant(1.61,-.15,.8,.18,'orchid',.153,.37,true),
+ samplePlant(-1.21,-.33,-.75,-.78,'poppy',.24,.58),samplePlant(-1.12,-.22,-.82,-.34,'cherry',.13,.63),
+ samplePlant(-1.23,-.24,-.4,-1.05,'dahlia',.19,.49),samplePlant(-.99,-.25,-.21,-.9,'peony',.27,.41),
+ samplePlant(-.72,-.27,-.18,-.85,'tulip',.2,.34),samplePlant(-.58,-.22,.14,-.67,'cherry',.105,.22),
+ samplePlant(-.32,-.44,.14,-.72,'poppy',.3,.61),samplePlant(-.12,-.3,.1,-.84,'cosmos',.17,.52),
+ samplePlant(.09,-.39,.35,-.87,'dahlia',.18,.2),samplePlant(.34,-.31,.3,-.74,'anemone',.19,.44),
+ samplePlant(.62,-.32,.31,-.68,'cherry',.135,.36),samplePlant(.82,-.26,.26,-.8,'hydrangea',.18,.5),
+ samplePlant(1.18,-.22,.33,-.77,'foxglove',.16,.58),samplePlant(1.43,-.32,.62,-.75,'poppy',.22,.31),
+ samplePlant(1.55,-.21,.77,-.34,'passion',.15,.64),
+ samplePlant(-1.45,.03,-.8,.39,'cherry',.118,.62,true),samplePlant(-1.15,-.11,-.55,.53,'orchid',.175,.49,true),
+ samplePlant(-.89,.04,-.44,.6,'lavender',.17,.36,true),samplePlant(-.69,.02,-.22,.82,'poppy',.25,.34,true),
+ samplePlant(-.44,-.05,-.3,.56,'tulip',.18,.24,true),samplePlant(-.28,-.05,-.27,.53,'dahlia',.14,.11,true),
+ samplePlant(.24,-.01,.17,.49,'cherry',.11,.52,true),samplePlant(.44,-.07,.22,.6,'anemone',.17,.31,true),
+ samplePlant(.62,-.02,.23,.67,'peony',.26,.83,true),samplePlant(.86,.02,.3,.62,'cosmos',.15,.65,true),
+ samplePlant(1.22,-.05,.35,.47,'passion',.17,.72,true),samplePlant(1.45,-.02,.76,.62,'cherry',.13,.43,true),
+ samplePlant(1.62,-.15,.8,.18,'orchid',.153,.37,true),samplePlant(-1.6,-.06,-.78,.24,'hydrangea',.15,.27,true),
 ];
 function kindFor(s,r){
  if(s.flower!=='mix')return s.flower;
- const mix=Object.entries(s.mix).filter(([,w])=>w>0),total=mix.reduce((a,[,w])=>a+w,0);
+ const mix=Object.entries(s.mix||{}).filter(([k,w])=>w>0&&speciesHas(k)),total=mix.reduce((a,[,w])=>a+w,0);
+ if(!total)return 'rose';
  let v=r*total;
  for(const [k,w] of mix){if((v-=w)<=0)return k;}
- return 'rose';
+ return mix[0][0];
 }
+const knownSpecies=new Set(['rose','sunflower','dahlia','peony','cherry','passion','orchid','foxglove','poppy','tulip','anemone','cosmos','lavender','hydrangea']);
+const speciesHas=k=>knownSpecies.has(k);
+const bloomScale={hydrangea:1.14,lavender:.9,tulip:1.08,cosmos:.95,anemone:1.02,foxglove:.92,cherry:.98};
+
 export function garden(g,s){
  if(/^\s+$/u.test(g.ch))return [];
- const key=JSON.stringify([s.seed,g.id,g.ch,s.flower,s.mix,s.density,s.leaves,s.stem,s.curve,s.bloom,s.asymmetry,s.placement]);
+ const key=JSON.stringify([s.seed,g.id,g.ch,s.flower,s.mix,s.density,s.leaves,s.stem,s.spread,s.height,s.curve,s.bloom,s.asymmetry,s.placement]);
  const cacheKey=key+'|'+g.shape.advance;
  if(plants.has(cacheKey))return plants.get(cacheKey);
  const r=rng(hash(key)), result=[];
+ const spread=s.spread??1, height=s.height??1;
  function add(i,cut=false){
   const m=r(),side=r()<.5?-1:1,down=s.placement==='letters'&&i!==0&&r()<.47;
   const out=s.placement==='canopy'?.13:0;
   const x=(r()-.5)*g.shape.advance*.58,y=s.placement==='meadow'?.11:cut?-.19:-.08-r()*.43;
-  const dx=side*(.1+r()*.38+out)*s.stem,dy=(down?1:-1)*(.37+r()*.45+out)*s.stem;
+  const dx=side*(.1+r()*.38+out)*s.stem*spread,dy=(down?1:-1)*(.37+r()*.45+out)*s.stem*height;
   const kind=kindFor(s,r());
-  result.push({id:g.id+':'+i,x,y,dx,dy,side,curve:s.curve*(.2+r()*.72),kind,r:(.10+r()*.098)*s.bloom,
+  result.push({id:g.id+':'+i,x,y,dx,dy,side,curve:s.curve*(.2+r()*.72),kind,r:(.10+r()*.098)*s.bloom*(bloomScale[kind]||1),
    m,front:down||i>0&&r()<.34,leafs:Math.round((2+r()*2)*s.leaves),delay:i*.11,rot:(r()-.5)*s.asymmetry,cut});
  }
  const n=Math.min(5,Math.floor(s.density*1.8+r()));for(let i=0;i<n;i++)add(i);
@@ -174,10 +212,63 @@ export function loopPose(s,t,i,total){
  }
  return {phase,age:growTime,alpha:1};
 }
+
+// —— butterfly flight ————————————————————————————————————————————————
+function flightAt(s,i,u,w,h){
+ const seed=hash('flight'+(i+1)*97+(s.seed||0));
+ const r1=((seed%997)/997),r2=(((seed>>>10)%997)/997),r3=(((seed>>>20)%997)/997);
+ const mode=s.flight||'drift';
+ let cx=w*(.5+(r1-.5)*.14+(i%3-1)*.045),cy=h*(.45+(r2-.5)*.16+(i%2?-.045:.04));
+ let rx=w*(.3+.06*r3),ry=h*(.18+.05*r1);
+ if(mode==='flutter'){rx=w*.27;ry=h*.17;}
+ else if(mode==='hover'){rx=w*.11;ry=h*.075;cy=h*(.4+(r2-.5)*.2);}
+ else if(mode==='float'){rx=w*.23;ry=h*.11;cy=h*.3;}
+ else if(mode==='parade'){rx=w*.4;ry=h*.1;cy=h*(.58+(r2-.5)*.06);}
+ else if(mode==='swarm'){rx=w*.19;ry=h*.13;}
+ let x=cx+rx*Math.cos(u+r1*TAU);
+ let y=cy+ry*Math.sin(u*2+r2*TAU);
+ if(mode==='flutter'){x+=Math.sin(u*7+r1*9)*w*.018;y+=Math.cos(u*9+r2*5)*h*.014;}
+ if(mode==='hover'){y+=Math.sin(u*3)*h*.012;}
+ if(mode==='float'){y+=Math.sin(u*5+r3*6)*h*.02;}
+ return {x,y};
+}
+function kindsFor(s,count){
+ const mixed=butterflyList.map(k=>k.key);
+ if(s.butterflyType&&s.butterflyType!=='mixed'&&mixed.includes(s.butterflyType))return new Array(count).fill(s.butterflyType);
+ const seed=hash('flock'+(s.seed||0));
+ return Array.from({length:count},(_,i)=>mixed[(seed+i*3)%mixed.length]);
+}
+function atmosphere(b,w,h,s,c,phase){
+ if(s.aura>0){
+  const glow=blend(c.accents,c.petals,.4);
+  b.radialFill(w*.5,h*.47,Math.max(w,h)*.6,[[0,rgba(glow,.24*s.aura)],[.45,rgba(glow,.1*s.aura)],[1,rgba(glow,0)]]);
+ }
+ if(s.vignette>0){
+  const shade=blend(c.paper,'#000000',.55);
+  b.radialFill(w*.5,h*.5,Math.max(w,h)*.74,[[0,rgba(shade,0)],[.52,rgba(shade,0)],[1,rgba(shade,.6*s.vignette)]]);
+ }
+ if(s.grain>0)b.grain(w,h,c.text,.13*s.grain,(s.seed||1)%97);
+ const motes=Math.round(s.motes||0);
+ if(motes>0){
+  for(let i=0;i<motes;i++){
+   const seed=hash('mote'+i+(s.seed||0));
+   const x=w*(((seed%997)/997)*.92+.04)+Math.sin(phase*.7+i)*w*.006;
+   const y=h*((((seed>>>10)%997)/997)*.82+.08)+Math.cos(phase*.9+i*1.7)*h*.008;
+   const r=Math.min(w,h)*(.0016+.0026*((seed>>>20)%10)/10);
+   b.group(x,y,1,1,0,.18+.28*((seed>>>3)%10)/10);
+   b.dot(0,0,r,blend(c.accents,c.text,.35));
+   b.end();
+  }
+ }
+}
+
 export function paint(ctx,scene){
  const {w,h,settings:s,letters,time=0,loop=false,sample=false,transparent=false,now=0,paused=false,reduced=false,caret=false}=scene;
  const b=painter(ctx), c=s.colors, phase=((time/s.duration)%1)*TAU;
- if(!transparent)b.rect(0,0,w,h,c.paper);
+ if(!transparent){
+  b.rect(0,0,w,h,c.paper);
+  atmosphere(b,w,h,s,c,phase);
+ }
  const living=letters.filter(g=>!/^\s+$/u.test(g.ch));
  const activeId=letters.filter(g=>g.dead==null).at(-1)?.id;
  const poses=living.map((g,i)=>{
@@ -213,9 +304,19 @@ export function paint(ctx,scene){
   b.glyph(g.shape,c.text);b.end();
  }
  layer(true);
- if((s.butterfly||s.motion==='visitor')&&living.length){
-  const u=s.motion==='visitor'?phase-.55:phase+.6;
-  butterfly(b,w*.5+w*.225*Math.cos(u),h*(sample?.394:.34)+h*.071*Math.sin(2*u),Math.min(w,h)*(sample?.019:.014),phase,c,Math.sin(u)*.5-.3);
+ // butterflies hover between the planting and the letterforms
+ const count=clamp(Math.round(s.butterflies??0),0,8);
+ if(count>0&&living.length){
+  const kinds=kindsFor(s,count), rand=rng(hash('bfs'+(s.seed||0)));
+  for(let i=0;i<count;i++){
+   const off=i*2.39996323+rand()*.4;
+   const u=phase+off;
+   const p0=flightAt(s,i,u,w,h), p1=flightAt(s,i,u+.02,w,h);
+   const angle=Math.atan2(p1.y-p0.y,p1.x-p0.x)+Math.PI/2;
+   const depth=.78+.34*((i*37+((s.seed||0)%17))%10)/10;
+   const r=Math.min(w,h)*(.019+.006*((i%3)/2))*s.butterflySize*depth;
+   butterfly(b,p0.x,p0.y,r,phase+off,c,angle,kinds[i],{harmony:s.butterflyTint??.38,flap:s.butterflyBeat??1,offset:i*2.1,alpha:.84+.16*depth});
+  }
  }
  if(caret&&!sample){
   const last=letters.filter(l=>l.dead==null).at(-1), on=paused||reduced||now%1100<630;

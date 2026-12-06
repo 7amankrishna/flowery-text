@@ -19,9 +19,13 @@
   "homepage": "https://github.com/7amankrishna/flowery-text#readme",
   "type": "module",
   "dependencies": {
+    "@fontsource/bodoni-moda": "^5.3.1",
     "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/dm-mono": "^5.3.1",
     "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/eb-garamond": "^5.3.1",
+    "@fontsource/fraunces": "^5.3.1",
+    "@fontsource/italiana": "^5.3.1",
     "@fontsource/playfair-display": "^5.3.1",
     "fflate": "^0.8.3",
     "mp4-muxer": "^5.2.2",
