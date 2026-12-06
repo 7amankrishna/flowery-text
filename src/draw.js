@@ -9,8 +9,21 @@ function pointsPath(p,closed){
  return out+(closed?'Z':'L'+coords(p.at(-1)));
 }
 const rasterCache=new Map();
+const grainCache=new Map();
+function grainTile(color,alpha,seed,size=128){
+ const key=[color,alpha,seed,size].join('|');
+ if(grainCache.has(key))return grainCache.get(key);
+ const c=document.createElement('canvas');c.width=size;c.height=size;
+ const g=c.getContext('2d');let x=(seed*2654435761)>>>0;
+ const rnd=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
+ g.fillStyle=color;g.globalAlpha=alpha;
+ for(let i=0;i<size*2.2;i++){const r=.35+rnd()*1.15;g.beginPath();g.arc(rnd()*size,rnd()*size,r,0,Math.PI*2);g.fill();}
+ grainCache.set(key,c);if(grainCache.size>24)grainCache.delete(grainCache.keys().next().value);
+ return c;
+}
 export function painter(ctx){
- const xml=[], layers=[1];
+ const xml=[], defs=[], layers=[1];let defCount=0;
+ const nextId=()=>'g'+(defCount++);
  const opacity=()=>layers.at(-1)===1?'':` opacity="${clean(layers.at(-1))}"`;
  return {
   path(d,fill='none',stroke='none',width=1){
@@ -40,7 +53,43 @@ export function painter(ctx){
    if(ctx)ctx.drawImage(image.c,-.25,-1.25,image.width,2);
    else {image.data??=image.c.toDataURL();xml.push(`<image x="-.25" y="-1.25" width="${image.width}" height="2" href="${image.data}"${opacity()}/>`);}
   },
-  svg(w,h,title){return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><title>${esc(title)}</title>${xml.join('')}</svg>`;},
+  linearRect(x,y,w,h,stops,vertical=true){
+   const id='lg'+nextId();
+   if(ctx){
+    const g=vertical?ctx.createLinearGradient(x,y,x,y+h):ctx.createLinearGradient(x,y,x+w,y);
+    for(const [o,c] of stops)g.addColorStop(Math.max(0,Math.min(1,o)),c);
+    ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+   }else{
+    defs.push(`<linearGradient id="${id}" x1="0" y1="0" x2="${vertical?0:1}" y2="${vertical?1:0}">${stops.map(([o,c])=>`<stop offset="${clean(o)}" stop-color="${c}"/>`).join('')}</linearGradient>`);
+    xml.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"${opacity()}/>`);
+   }
+  },
+  radialFill(cx,cy,r,stops){
+   const id='rg'+nextId();
+   if(ctx){
+    const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+    for(const [o,c] of stops)g.addColorStop(Math.max(0,Math.min(1,o)),c);
+    ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);
+   }else{
+    defs.push(`<radialGradient id="${id}">${stops.map(([o,c])=>`<stop offset="${clean(o)}" stop-color="${c}"/>`).join('')}</radialGradient>`);
+    xml.push(`<rect x="${clean(cx-r)}" y="${clean(cy-r)}" width="${clean(r*2)}" height="${clean(r*2)}" fill="url(#${id})"${opacity()}/>`);
+   }
+  },
+  grain(w,h,color,alpha,seed=1,tile=128){
+   if(alpha<=.002)return;
+   if(ctx){
+    const pattern=ctx.createPattern(grainTile(color,alpha,seed*97+1,tile),'repeat');
+    ctx.save();ctx.fillStyle=pattern;ctx.fillRect(0,0,w,h);ctx.restore();
+   }else{
+    const id='pt'+nextId(),tileId=`${seed}:${color}:${alpha}`;
+    const cached=grainCache.get(tileId);
+    const dots=cached?.dots||Array.from({length:tile*2.2},(_,i)=>{let v=Math.imul(seed*2654435761+i*374761393,1664525)>>>0;const a=(v>>>8)/16777216;v=Math.imul(v+1013904223,1664525)>>>0;const b=(v>>>8)/16777216;v=Math.imul(v+1013904223,1664525)>>>0;const c=(v>>>8)/16777216;return [a*tile,b*tile,.35+c*.55];});
+    if(!cached)grainCache.set(tileId,{dots});
+    defs.push(`<pattern id="${id}" width="${tile}" height="${tile}" patternUnits="userSpaceOnUse" patternTransform="rotate(${(seed%13)-6})"><g fill="${color}" opacity="${clean(alpha)}">${dots.map(([x,y,r])=>`<circle cx="${clean(x)}" cy="${clean(y)}" r="${clean(r)}"/>`).join('')}</g></pattern>`);
+    xml.push(`<rect x="0" y="0" width="${w}" height="${h}" fill="url(#${id})"${opacity()}/>`);
+   }
+  },
+  svg(w,h,title){return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><title>${esc(title)}</title>${defs.length?`<defs>${defs.join('')}</defs>`:''}${xml.join('')}</svg>`;},
  };
 }
 const blends=new Map();

@@ -3,8 +3,8 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
- <meta name="theme-color" content="#141112">
- <meta name="description" content="Type to grow. A botanical typography studio for planting words and making living posters.">
+ <meta name="theme-color" content="#151213">
+ <meta name="description" content="Type to grow. A botanical typography studio for planting words and making living posters with flowers and butterflies.">
  <title>Type Garden — Botanical Typography Studio</title>
 </head>
 <body>
@@ -12,52 +12,95 @@
   <header class="masthead">
    <a class="brand" href="./" aria-label="Type Garden home"><span class="brand-mark" data-icon="mark"></span><span>Type Garden<small>BOTANICAL TYPE STUDIO</small></span></a>
    <nav class="modes" aria-label="Canvas mode"><button id="typeMode" aria-pressed="true" data-icon="type">Type</button><button id="posterMode" aria-pressed="false" data-icon="poster">Poster</button></nav>
-   <button id="studioToggle" class="button studio-toggle" aria-expanded="false" aria-controls="studio" data-icon="studio">Studio<span class="studio-plus" aria-hidden="true">+</span></button>
+   <div class="mast-actions">
+    <button id="helpBtn" class="button icon-btn ghost" aria-label="How it works" title="How it works" data-icon="help"></button>
+    <button id="studioToggle" class="button studio-toggle" aria-expanded="false" aria-controls="studio" data-icon="studio">Studio<span class="studio-plus" aria-hidden="true">+</span></button>
+   </div>
   </header>
   <main id="workspace" class="workspace">
    <div class="workbench">
     <aside id="posterTools" class="poster-tools" hidden aria-label="Poster basics">
      <p class="eyebrow"><span class="number">02</span> / THE PRINT ROOM</p>
      <h1>Poster</h1>
-     <label for="posterWords">Words</label><textarea id="posterWords" rows="3" spellcheck="false"></textarea>
+     <label for="posterWords">Words</label><textarea id="posterWords" rows="3" spellcheck="false" placeholder="Type your words…"></textarea>
      <button class="button" id="posterRegrow" data-icon="regrow">Regrow garden</button>
      <label for="posterMotion">Motion preset</label><select id="posterMotion"></select>
      <label for="posterPalette">Palette</label><select id="posterPalette"></select>
      <div class="poster-download"><button class="button primary" id="posterExport" data-icon="download">Export poster</button><span id="posterInfo"></span></div>
+     <div class="poster-foot"><p>Every ink, bloom and butterfly lives in the Studio.</p><button class="button" id="posterStudio" data-icon="studio">Open studio</button></div>
     </aside>
     <section class="stage" id="stage" aria-label="Garden canvas">
      <div id="paper" class="paper"><canvas id="garden" aria-label="Procedural botanical artwork"></canvas></div>
      <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
      <div class="stage-meta top"><span><i></i><span id="stageLabel">LIVE CANVAS</span></span><span id="figure">FIG. 01 <b> / </b> TYPE</span></div>
      <div class="specimen" id="specimen">
-      <div class="specimen-title"><span></span> <span>THE LIVING LETTER</span> <span></span></div>
+      <div class="specimen-top"><div class="specimen-title"><span></span> <span>THE LIVING LETTER</span> <span></span></div><p class="specimen-hint">Type anywhere to grow your own</p></div>
       <div class="specimen-actions"><button class="button sample-button" id="plantSample" data-icon="sprout">Plant this sample</button><button class="plain sample-close" id="hideSample" aria-label="Dismiss sample" data-icon="close"></button></div>
      </div>
-     <div class="empty" id="empty" hidden><span data-icon="sprout"></span><p>Type to grow.</p><button id="showSample" class="plain">View sample garden</button></div>
+     <div class="empty" id="empty" hidden><span data-icon="sprout"></span><p>Type to grow.</p><span class="empty-copy">Every letter plants its own blooms.</span><span class="empty-actions"><button id="showSample" class="plain">View sample garden</button><button id="startBouquet" class="plain">Browse bouquets</button></span></div>
+     <div class="coach" id="coach" hidden>
+      <span class="coach-icon" data-icon="sparkle"></span>
+      <div class="coach-copy"><strong>Make it yours.</strong><span>Bouquets, butterflies, ink and type — every detail is editable.</span></div>
+      <button class="button small" id="coachTry">Try a bouquet</button>
+      <button class="plain coach-close" id="coachClose" aria-label="Dismiss tip" data-icon="close"></button>
+     </div>
      <textarea id="typeInput" aria-label="Type to grow a garden" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" tabindex="0"></textarea>
+     <button id="stageStudio" class="stage-fab" data-icon="studio">Customize</button>
      <div class="stage-meta bottom"><span id="stageFoot">A STUDY IN TYPE &amp; FLORA</span><span id="stageStatus">◌ &nbsp; SAMPLE GARDEN</span></div>
     </section>
    </div>
    <aside id="studio" class="studio" hidden aria-label="Studio settings">
-    <div class="studio-header"><div><p class="eyebrow"><span class="number">✳</span> THE WORKBENCH</p><h2>Studio</h2></div><button id="studioClose" class="button icon-btn" aria-label="Close studio" data-icon="close"></button></div>
+    <div class="sheet-handle" id="sheetHandle" aria-hidden="true"></div>
+    <div class="studio-header">
+     <div class="studio-heading"><p class="eyebrow"><span class="number">✳</span> THE WORKBENCH</p><h2>Studio</h2></div>
+     <div class="studio-head-actions">
+      <button id="studioHelp" class="button icon-btn studio-help" aria-label="How it works" title="How it works" data-icon="help"></button>
+      <button id="studioSize" class="button icon-btn" aria-label="Expand studio" title="Expand studio" data-icon="chevron"></button>
+      <button id="studioClose" class="button icon-btn" aria-label="Close studio" data-icon="close"></button>
+     </div>
+    </div>
     <div id="studioTabs" class="studio-tabs" role="tablist" aria-label="Studio categories"></div>
     <div class="studio-body" id="studioBody"></div>
+    <div class="studio-foot">
+     <span id="studioSummary" class="studio-summary"></span>
+     <button id="studioDone" class="button primary">Done</button>
+    </div>
    </aside>
   </main>
   <footer class="footer">
    <div class="toolbar">
-    <div class="key-hints" aria-label="Typing shortcuts"><span class="grow-hint" data-icon="sprout"><span class="desk-hint">Type to grow</span><span class="touch-hint">Tap to type</span></span><span><kbd>Space</kbd> cuts</span><span><kbd>⌫</kbd> withers</span><span><kbd>↵</kbd> clears</span></div>
+    <div class="key-hints" aria-label="Typing shortcuts"><span class="grow-hint" data-icon="sprout"><span class="desk-hint">Type to grow</span><span class="touch-hint">Tap to type</span></span><span class="desk-key"><kbd>Space</kbd> cuts</span><span class="desk-key"><kbd>⌫</kbd> withers</span><span class="desk-key"><kbd>↵</kbd> clears</span></div>
     <div class="tools">
-     <div class="history"><button class="button icon-btn" id="undo" aria-label="Undo" title="Undo (Ctrl/⌘ Z)" data-icon="undo"></button><button class="button icon-btn" id="redo" aria-label="Redo" title="Redo (Ctrl/⌘ Shift Z)" data-icon="redo"></button></div>
+     <div class="history"><button class="button icon-btn" id="undo" aria-label="Undo" title="Undo (Ctrl/⌘ Z)" data-icon="undo"></button><button class="button icon-btn" id="redo" aria-label="Redo" title="Redo (Ctrl/⌘ Shift Z)" data-icon="redo"></button><button class="button icon-btn" id="clearGarden" aria-label="Clear garden" title="Clear garden (Enter)" data-icon="trash"></button></div>
      <div class="toolbar-divider"></div>
-     <div class="palette-strip"><span class="palette-label" id="paletteLabel">Rose noir</span><div class="swatches" id="swatches" role="group" aria-label="Original palettes"></div></div>
+     <div class="palette-strip"><span class="palette-label" id="paletteLabel">Rose noir</span><div class="swatches" id="swatches" role="group" aria-label="Palettes"></div><button class="button icon-btn more-palettes" id="morePalettes" aria-label="All palettes" title="All palettes" data-icon="palette"></button></div>
      <div class="toolbar-divider"></div>
-     <button class="button export-button" id="quickPng" data-icon="download">PNG</button><button class="button export-button" id="quickSvg">SVG</button>
+     <button class="button icon-btn" id="shuffle" aria-label="Surprise me" title="Surprise me — new bouquet, ink and seed" data-icon="shuffle"></button>
+     <button class="button export-button" id="quickPng" data-icon="download">PNG</button><button class="button export-button" id="quickSvg" data-icon="vector">SVG</button>
     </div>
    </div>
    <div class="colophon"><span>AN EXPERIMENT IN GROWING WORDS</span><span>Original project by <a href="https://x.com/art_akshat" target="_blank" rel="noopener">Akshat Agarwal</a></span></div>
   </footer>
-  <div id="toast" role="status" hidden></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <div id="help" class="modal" hidden>
+   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-head"><div><p class="eyebrow"><span class="number">✳</span> A SHORT GUIDE</p><h2 id="helpTitle">How the garden grows</h2></div><button id="helpClose" class="button icon-btn" aria-label="Close help" data-icon="close"></button></div>
+    <div class="modal-body">
+     <ol class="help-steps">
+      <li><b>Type anywhere.</b> Every letter plants a little meadow. <kbd>Space</kbd> cuts a tendril, <kbd>⌫</kbd> withers a letter and <kbd>Enter</kbd> clears the bed. On a phone, <b>Done</b> simply puts the keyboard away.</li>
+      <li><b>Choose a bouquet.</b> Open <b>Studio → Flowers</b> for ready-made plantings, then fine-tune species, density and shape.</li>
+      <li><b>Invite butterflies.</b> <b>Studio → Motion</b> has eight butterfly species, flocks of up to eight, and six flight styles.</li>
+      <li><b>Make it yours.</b> Typography, ink, paper grain, glow and motion are all adjustable — save a look you love at the bottom of <b>Export</b>.</li>
+      <li><b>Take it with you.</b> Export a PNG, a transparent PNG, a vector SVG, or a looping MP4 / PNG frame sequence.</li>
+     </ol>
+     <div class="help-grid">
+      <div><h3>Keyboard</h3><dl class="shortcuts"><dt>Ctrl/⌘ Z</dt><dd>Undo</dd><dt>Ctrl/⌘ ⇧ Z</dt><dd>Redo</dd><dt>Esc</dt><dd>Close studio</dd><dt>?</dt><dd>This guide</dd></dl></div>
+      <div><h3>Touch</h3><p>Tap the canvas to type. Drag the studio sheet down to close it, or use the chevron to make it taller. Every control is sized for a thumb.</p></div>
+     </div>
+    </div>
+   </div>
+  </div>
  </div>
  <script type="module" src="/src/main.js"></script>
 </body>
