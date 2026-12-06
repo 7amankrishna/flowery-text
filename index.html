@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="theme-color" content="#141112">
+ <meta name="description" content="Type to grow. A botanical typography studio for planting words and making living posters.">
+ <title>Type Garden — Botanical Typography Studio</title>
+</head>
+<body>
+ <div class="app" id="app">
+  <header class="masthead">
+   <a class="brand" href="./" aria-label="Type Garden home"><span class="brand-mark" data-icon="mark"></span><span>Type Garden<small>BOTANICAL TYPE STUDIO</small></span></a>
+   <nav class="modes" aria-label="Canvas mode"><button id="typeMode" aria-pressed="true" data-icon="type">Type</button><button id="posterMode" aria-pressed="false" data-icon="poster">Poster</button></nav>
+   <button id="studioToggle" class="button studio-toggle" aria-expanded="false" aria-controls="studio" data-icon="studio">Studio<span class="studio-plus" aria-hidden="true">+</span></button>
+  </header>
+  <main id="workspace" class="workspace">
+   <div class="workbench">
+    <aside id="posterTools" class="poster-tools" hidden aria-label="Poster basics">
+     <p class="eyebrow"><span class="number">02</span> / THE PRINT ROOM</p>
+     <h1>Poster</h1>
+     <label for="posterWords">Words</label><textarea id="posterWords" rows="3" spellcheck="false"></textarea>
+     <button class="button" id="posterRegrow" data-icon="regrow">Regrow garden</button>
+     <label for="posterMotion">Motion preset</label><select id="posterMotion"></select>
+     <label for="posterPalette">Palette</label><select id="posterPalette"></select>
+     <div class="poster-download"><button class="button primary" id="posterExport" data-icon="download">Export poster</button><span id="posterInfo"></span></div>
+    </aside>
+    <section class="stage" id="stage" aria-label="Garden canvas">
+     <div id="paper" class="paper"><canvas id="garden" aria-label="Procedural botanical artwork"></canvas></div>
+     <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+     <div class="stage-meta top"><span><i></i><span id="stageLabel">LIVE CANVAS</span></span><span id="figure">FIG. 01 <b> / </b> TYPE</span></div>
+     <div class="specimen" id="specimen">
+      <div class="specimen-title"><span></span> <span>THE LIVING LETTER</span> <span></span></div>
+      <div class="specimen-actions"><button class="button sample-button" id="plantSample" data-icon="sprout">Plant this sample</button><button class="plain sample-close" id="hideSample" aria-label="Dismiss sample" data-icon="close"></button></div>
+     </div>
+     <div class="empty" id="empty" hidden><span data-icon="sprout"></span><p>Type to grow.</p><button id="showSample" class="plain">View sample garden</button></div>
+     <textarea id="typeInput" aria-label="Type to grow a garden" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" tabindex="0"></textarea>
+     <div class="stage-meta bottom"><span id="stageFoot">A STUDY IN TYPE &amp; FLORA</span><span id="stageStatus">◌ &nbsp; SAMPLE GARDEN</span></div>
+    </section>
+   </div>
+   <aside id="studio" class="studio" hidden aria-label="Studio settings">
+    <div class="studio-header"><div><p class="eyebrow"><span class="number">✳</span> THE WORKBENCH</p><h2>Studio</h2></div><button id="studioClose" class="button icon-btn" aria-label="Close studio" data-icon="close"></button></div>
+    <div id="studioTabs" class="studio-tabs" role="tablist" aria-label="Studio categories"></div>
+    <div class="studio-body" id="studioBody"></div>
+   </aside>
+  </main>
+  <footer class="footer">
+   <div class="toolbar">
+    <div class="key-hints" aria-label="Typing shortcuts"><span class="grow-hint" data-icon="sprout"><span class="desk-hint">Type to grow</span><span class="touch-hint">Tap to type</span></span><span><kbd>Space</kbd> cuts</span><span><kbd>⌫</kbd> withers</span><span><kbd>↵</kbd> clears</span></div>
+    <div class="tools">
+     <div class="history"><button class="button icon-btn" id="undo" aria-label="Undo" title="Undo (Ctrl/⌘ Z)" data-icon="undo"></button><button class="button icon-btn" id="redo" aria-label="Redo" title="Redo (Ctrl/⌘ Shift Z)" data-icon="redo"></button></div>
+     <div class="toolbar-divider"></div>
+     <div class="palette-strip"><span class="palette-label" id="paletteLabel">Rose noir</span><div class="swatches" id="swatches" role="group" aria-label="Original palettes"></div></div>
+     <div class="toolbar-divider"></div>
+     <button class="button export-button" id="quickPng" data-icon="download">PNG</button><button class="button export-button" id="quickSvg">SVG</button>
+    </div>
+   </div>
+   <div class="colophon"><span>AN EXPERIMENT IN GROWING WORDS</span><span>Original project by <a href="https://x.com/art_akshat" target="_blank" rel="noopener">Akshat Agarwal</a></span></div>
+  </footer>
+  <div id="toast" role="status" hidden></div>
+ </div>
+ <script type="module" src="/src/main.js"></script>
+</body>
+</html>
