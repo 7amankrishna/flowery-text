@@ -1,0 +1,6 @@
+const shapes={
+ mark:'<path d="M12 13c-4.4-1.5-8.4-3-7.2-5.8.9-2.1 3.7-1.1 7.2 5.8Zm0 0c4.4-1.5 8.4-3 7.2-5.8-.9-2.1-3.7-1.1-7.2 5.8Zm0 0c-2.7-4.9-2.5-9.7 0-9.7s2.7 4.8 0 9.7Zm0 0v7.5m0-3.4c-3.2 0-5-1.6-5.2-3.3m5.2 3.3c3.1 0 5-1.6 5.2-3.3"/><circle cx="12" cy="13" r=".7"/>',
+ type:'<path d="M4 6h16M12 6v13m-3 0h6M4 6v3m16-3v3"/>',poster:'<rect x="5" y="4" width="14" height="16" rx="1.4"/><path d="M8 15l2.6-3 2 2 2.3-3 2.1 4"/><circle cx="10" cy="9" r="1"/>',studio:'<path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/><circle cx="12" cy="12" r="4"/>',
+ sprout:'<path d="M12 21v-8m0 3C12 9 7 7 3 8c0 5 4 8 9 8Zm0-1c0-6 4-9 9-9 0 6-3 9-9 9Z"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',undo:'<path d="M9 5 4 10l5 5m-5-5h9a5 5 0 0 1 0 10h-3"/>',redo:'<path d="m15 5 5 5-5 5m5-5h-9a5 5 0 0 0 0 10h3"/>',download:'<path d="M12 3v12m-4-4 4 4 4-4M5 17v3h14v-3"/>',regrow:'<path d="M19 9a7.5 7.5 0 0 0-13-3L4 9m0-5v5h5m-4 6a7.5 7.5 0 0 0 13 3l2-3m0 5v-5h-5"/>',
+};
+export function icons(root=document){for(const el of root.querySelectorAll('[data-icon]:not([data-icon-ready])')){el.dataset.iconReady='';el.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true" viewBox="0 0 24 24">${shapes[el.dataset.icon]||''}</svg>`);}}

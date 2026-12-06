@@ -1,0 +1,38 @@
+{
+  "name": "type-garden-studio",
+  "version": "1.0.0",
+  "description": "Procedural botanical typography studio",
+  "scripts": {
+    "test": "node --test tests/model.test.js",
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test:browser": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/7amankrishna/flowery-text.git"
+  },
+  "bugs": {
+    "url": "https://github.com/7amankrishna/flowery-text/issues"
+  },
+  "homepage": "https://github.com/7amankrishna/flowery-text#readme",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "fflate": "^0.8.3",
+    "mp4-muxer": "^5.2.2",
+    "opentype.js": "^2.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "vite": "^8.4.1"
+  },
+  "private": true,
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}
